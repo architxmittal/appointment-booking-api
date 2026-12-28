@@ -48,17 +48,17 @@ class BookingService {
     }
 
     @Transactional
-    public Booking reserve(UUID slotId, String customerReference) {
+    public Booking reserve(UUID slotId, String customerReference, UUID userId) {
         // PostgreSQL handles this specific partial-index conflict inside the INSERT.
         // Other database errors propagate and roll back the request.
         return jdbc.sql("""
-            INSERT INTO booking (slot_id, customer_reference)
-            SELECT id, :customerReference FROM appointment_slot
+            INSERT INTO booking (slot_id, customer_reference, user_id)
+            SELECT id, :customerReference, :userId FROM appointment_slot
             WHERE id = :slotId AND starts_at > statement_timestamp()
             ON CONFLICT (slot_id) WHERE status = 'CONFIRMED' DO NOTHING
             RETURNING id, slot_id, customer_reference, status, created_at, cancelled_at
             """)
-            .param("slotId", slotId).param("customerReference", customerReference)
+            .param("slotId", slotId).param("customerReference", customerReference).param("userId", userId)
             .query(BOOKING_ROW).optional()
             .orElseThrow(() -> unavailable(slotId));
     }
@@ -87,5 +87,15 @@ class BookingService {
                 """)
                 .param("bookingId", bookingId).query(BOOKING_ROW).optional()
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Booking not found")));
+    }
+
+    @Transactional
+    public Booking reschedule(UUID bookingId, UUID userId, UUID newSlotId) {
+        Booking previous = jdbc.sql("UPDATE booking SET status='CANCELLED', cancelled_at=clock_timestamp() WHERE id=:id AND user_id=:userId AND status='CONFIRMED' RETURNING id, slot_id, customer_reference, status, created_at, cancelled_at")
+            .param("id", bookingId).param("userId", userId).query(BOOKING_ROW).optional()
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Confirmed booking not found"));
+        return jdbc.sql("INSERT INTO booking (slot_id, customer_reference, user_id) SELECT id, :reference, :userId FROM appointment_slot WHERE id=:slotId AND starts_at>statement_timestamp() ON CONFLICT (slot_id) WHERE status='CONFIRMED' DO NOTHING RETURNING id, slot_id, customer_reference, status, created_at, cancelled_at")
+            .param("reference", previous.customerReference()).param("userId", userId).param("slotId", newSlotId)
+            .query(BOOKING_ROW).optional().orElseThrow(() -> unavailable(newSlotId));
     }
 }

@@ -1,30 +1,25 @@
-# Interview walkthrough
+# Gather interview walkthrough
 
-## Follow one request
+## One audience reservation
 
-Read BookingController.reserve, then BookingService.reserve, then the partial unique index in the Flyway migration. The controller validates the JSON. The service starts a transaction and asks PostgreSQL to insert a confirmed booking for a future slot. PostgreSQL either returns the new row or declines the specific unique-index conflict. Spring returns 201 or 409. The integration test uses independent HTTP requests and checks the final row count.
+The audience page sends a reservation request for an event ID. The server loads that event with a PostgreSQL row lock, checks that it is published and upcoming, counts confirmed reservations, and inserts the audience member’s reservation inside one transaction. The row lock serializes competing requests for the same event. A partial unique index also prevents one audience account from reserving the same event twice. When capacity is reached, the API returns 409.
 
-## Make one contribution yourself
+## Roles and ownership
 
-Add an assertion that a successful booking is absent from the availability list and a cancelled future booking makes the same slot visible again, in one test. Reuse the existing helpers and check that the returned slot ID is the one you reserved. Run the new test against PostgreSQL and review the change before claiming it on your resume.
+Public signup accepts Host or Audience. Passwords are BCrypt hashed. Spring Security keeps a session and checks the role on every protected request. A Host can edit only events whose host_user_id matches their account. Audience reservation queries use the authenticated user ID, so an audience member cannot inspect another person’s reservations.
 
-## Practice questions
+## Useful questions
 
-1. How can two requests both see an available slot?
-2. Why does the unique index apply only to confirmed bookings?
-3. Where does the transaction begin and end, and what would a Java synchronized block protect?
-4. What outcomes are possible when a booking request overlaps a cancellation?
-5. What does your concurrency test verify in the HTTP responses and in PostgreSQL?
+1. Why is capacity checked inside a transaction?
+2. Why lock the event row before counting and inserting reservations?
+3. What happens if two audience requests arrive for the last place?
+4. How does the database stop one person from making duplicate active reservations?
+5. Why does cancelling an event preserve reservation history?
+6. How does the server prevent an Audience account from calling Host routes?
+7. What would change to support several hosts or ticket types?
 
-## 60-second explanation
+## Next contribution
 
-The API handles availability, booking, and cancellation for fixed slots. Availability is a snapshot, so two clients can both see one slot as free. PostgreSQL enforces at most one confirmed booking with a partial unique index on the slot ID. The insert targets that conflict and returns no row when the slot is already confirmed, which the API turns into a 409. Cancellation preserves the row and removes it from the active index. To verify the behavior, the test sends two independent HTTP requests from a start barrier and checks for one 201, one 409, and one confirmed database row.
+Add a test where two different audience accounts race for the last place, and assert one receives 201, the other receives 409, and the confirmed reservation count remains one.
 
-## Resume project description
-
-Appointment Booking API | Java, Spring Boot, PostgreSQL, Flyway, JUnit
-
-- REST API for availability, booking, and cancellation with a PostgreSQL partial unique index that enforces one confirmed booking per slot.
-- HTTP integration suite verifies that two concurrent requests for the same slot produce one successful booking, one conflict, and one confirmed database row.
-
-Describe your own change and how you verified it when you add this project to your resume.
+The initial implementation was generated with Codex as a Java learning project. Understand the code and describe your own changes accurately before presenting the project.

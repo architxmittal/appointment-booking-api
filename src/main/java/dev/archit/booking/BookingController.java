@@ -13,6 +13,8 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.security.core.Authentication;
+import org.springframework.jdbc.core.simple.JdbcClient;
 
 @RestController
 @RequestMapping("/api")
@@ -21,9 +23,13 @@ class BookingController {
                          @NotBlank @Size(max = 80) String customerReference) {}
 
     private final BookingService service;
+    private final AccountService accounts;
+    private final JdbcClient jdbc;
 
-    BookingController(BookingService service) {
+    BookingController(BookingService service, AccountService accounts, JdbcClient jdbc) {
         this.service = service;
+        this.accounts = accounts;
+        this.jdbc = jdbc;
     }
 
     @GetMapping("/slots")
@@ -39,12 +45,18 @@ class BookingController {
 
     @PostMapping("/bookings")
     @ResponseStatus(HttpStatus.CREATED)
-    BookingService.Booking reserve(@Valid @RequestBody CreateBooking request) {
-        return service.reserve(request.slotId(), request.customerReference().strip());
+    BookingService.Booking reserve(@Valid @RequestBody CreateBooking request, Authentication authentication) {
+        return service.reserve(request.slotId(), request.customerReference().strip(),
+            accounts.findByEmail(authentication.getName()).id());
     }
 
     @PostMapping("/bookings/{id}/cancel")
-    BookingService.Booking cancel(@PathVariable UUID id) {
+    BookingService.Booking cancel(@PathVariable UUID id, Authentication authentication) {
+        AccountService.Account account = accounts.findByEmail(authentication.getName());
+        boolean allowed = authentication.getAuthorities().stream().anyMatch(role -> role.getAuthority().equals("ROLE_ADMIN"))
+            || jdbc.sql("SELECT EXISTS(SELECT 1 FROM booking WHERE id=:id AND user_id=:userId)")
+                .param("id", id).param("userId", account.id()).query(Boolean.class).single();
+        if (!allowed) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Booking not found");
         return service.cancel(id);
     }
 }

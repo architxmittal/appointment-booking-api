@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101426">
+  <title>Gather — events made for being there</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar shell">
+    <a class="brand" href="/" aria-label="Gather home"><span class="brand-symbol">g</span>gather<span class="brand-period">.</span></a>
+    <span class="top-note">GOOD THINGS HAPPEN TOGETHER</span>
+    <button id="signout" class="signout hidden" type="button">Sign out</button>
+  </header>
+
+  <main class="shell">
+    <section id="welcome" class="welcome">
+      <div class="welcome-copy">
+        <p class="eyebrow">MAKE A LITTLE MAGIC <span></span></p>
+        <h1>Find your<br><em>people.</em></h1>
+        <p class="welcome-sub">Thoughtful events, good company, and a place for you in the room.</p>
+      </div>
+      <div class="welcome-art" aria-hidden="true"><div class="art-orbit orbit-a"></div><div class="art-orbit orbit-b"></div><div class="art-sun"></div><div class="art-spark spark-one">✳</div><div class="art-spark spark-two">✦</div><div class="art-note">A GOOD DAY<br>TO GATHER</div></div>
+      <div class="role-heading"><span>HOW ARE YOU JOINING?</span><i></i><span>01 / 02</span></div>
+      <div class="role-grid">
+        <button class="role-card host-card" data-role="HOST" type="button"><span class="role-number">01</span><span class="role-icon">✳</span><span class="role-name">I’m hosting</span><span class="role-description">Create an event, set the details, and bring your people together.</span><span class="role-link">MAKE AN EVENT <b>↗</b></span></button>
+        <button class="role-card audience-card" data-role="AUDIENCE" type="button"><span class="role-number">02</span><span class="role-icon">↗</span><span class="role-name">I’m attending</span><span class="role-description">Explore what’s happening and reserve your place.</span><span class="role-link">FIND AN EVENT <b>↗</b></span></button>
+      </div>
+    </section>
+
+    <section id="auth" class="auth-page hidden">
+      <button id="back-role" class="back-link" type="button">← Choose a different role</button>
+      <p class="eyebrow" id="auth-kicker">YOUR GATHER ACCOUNT <span></span></p>
+      <h1 id="auth-title">Welcome in.</h1>
+      <p id="auth-copy" class="auth-copy">Sign in or create your account to continue.</p>
+      <div class="auth-card">
+        <label for="email">Email address</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com">
+        <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="At least 12 characters">
+        <div id="auth-error" class="form-message" role="alert"></div>
+        <button id="auth-submit" class="primary-button" type="button">Continue <span>↗</span></button>
+        <button id="auth-mode" class="text-button" type="button">New here? Create an account</button>
+      </div>
+    </section>
+
+    <section id="dashboard" class="dashboard hidden">
+      <div class="dashboard-heading"><div><p class="eyebrow" id="dashboard-kicker">YOUR SPACE <span></span></p><h2 id="dashboard-title">Events</h2></div><div id="account-email" class="account-email"></div></div>
+
+      <div id="host-view" class="hidden">
+        <section class="host-create panel">
+          <div class="panel-heading"><div><p class="small-label">HOST STUDIO</p><h3 id="event-form-title">Create an event</h3></div><span class="panel-spark">✳</span></div>
+          <form id="event-form">
+            <input id="event-id" type="hidden">
+            <div class="field-grid"><label>Event name<input id="event-title" maxlength="140" required placeholder="A night of stories"></label><label>Where is it?<input id="event-venue" maxlength="220" required placeholder="Venue or online link"></label></div>
+            <label>Tell people about it<textarea id="event-description" maxlength="3000" rows="3" placeholder="What should people know before they come?"></textarea></label>
+            <div class="field-grid three"><label>Starts<input id="event-start" type="datetime-local" required></label><label>Ends<input id="event-end" type="datetime-local" required></label><label>Places available<input id="event-capacity" type="number" min="1" max="10000" value="30" required></label></div>
+            <div class="form-actions"><button class="primary-button" type="submit"><span id="event-submit-label">Publish event</span><span>↗</span></button><button id="event-reset" class="text-button hidden" type="button">Stop editing</button><span id="host-message" class="inline-message"></span></div>
+          </form>
+        </section>
+        <div class="list-heading"><h3>Your events</h3><span>Manage details and see reservations</span></div>
+        <div id="host-events" class="event-list"></div>
+        <section id="host-reservations" class="panel hidden"><div class="list-heading"><h3 id="host-reservations-title">Reservations</h3><button id="close-reservations" class="text-button" type="button">Close</button></div><div id="host-reservation-list" class="reservation-list"></div></section>
+      </div>
+
+      <div id="audience-view" class="hidden">
+        <div class="list-heading"><h3>Coming up</h3><span>Save your seat at something good</span></div>
+        <div id="public-events" class="event-grid"></div>
+        <div class="list-heading my-reservations-heading"><h3>Your reservations</h3><span>Plans you’ve made</span></div>
+        <div id="my-reservations" class="reservation-list"></div>
+      </div>
+    </section>
+
+    <footer class="footer"><a class="brand" href="/" aria-label="Gather home"><span class="brand-symbol">g</span>gather<span class="brand-period">.</span></a><span>MAKE ROOM FOR A GOOD TIME <b>✳</b></span></footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: gather-seat-booking
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /
+    envVars:
+      - key: BOOKING_BIND_ADDRESS
+        value: 0.0.0.0
+      - key: BOOKING_DB_URL
+        sync: false
+      - key: BOOKING_DB_USER
+        sync: false
+      - key: BOOKING_DB_PASSWORD
+        sync: false

@@ -4,7 +4,7 @@ Gather is a small event publishing and reservation website. Visitors choose whet
 
 ## Run locally on Windows
 
-Prerequisites are Java 21 or newer, Docker Desktop, and PowerShell. From the project folder, set the same database password you used when creating the Docker database. Account passwords must be at least 12 characters.
+Prerequisites are Java 25 or newer, Docker Desktop, and PowerShell. From the project folder, set the same database password you used when creating the Docker database. Account passwords must be at least 12 characters.
 
 ```powershell
 $env:BOOKING_DB_PASSWORD = Read-Host 'Database password used by Docker'
@@ -27,6 +27,16 @@ Choose **I’m attending**, create an account, and browse upcoming published eve
 Reservation creation locks the event row in PostgreSQL, checks the selected seat, and inserts the reservation within one transaction. A partial unique index prevents two active reservations for one seat; another prevents one audience account from holding more than one active reservation for an event. A full event or occupied seat returns HTTP 409. The V4 migration assigns seats to existing confirmed reservations.
 
 Spring Security stores password hashes, issues same-site session cookies, checks Host and Audience roles on the server, and protects write requests with CSRF tokens. Public signup accepts only Host or Audience roles.
+
+## Deploy a free demo
+
+The repository includes a Dockerfile and Render Blueprint. Create a Neon Free Postgres project, then create a Render Blueprint from this GitHub repository and select the Free web service plan. Render prompts for three database environment values; copy the database name, role, and password from Neon into the dashboard, and use a JDBC URL in this form:
+
+```text
+jdbc:postgresql://<Neon-host>/<database>?sslmode=require
+```
+
+Keep the password in Render's environment settings; do not add it to this repository. Flyway applies the schema migrations when the service starts. The free Render web service sleeps after 15 minutes without traffic and can take about a minute to wake. Neon Free has monthly compute, storage, and network quotas; its compute also sleeps after five minutes idle. This setup is for a portfolio demo, not production availability.
 
 ## Tests
 
